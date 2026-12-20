@@ -15,6 +15,11 @@ import requests
 
 TOKEN = os.environ.get("DISCORD_TOKEN", "").strip()
 ROOM = os.environ.get("ROOM", "").strip()
+if not ROOM:
+    try:
+        ROOM = (Path(__file__).parent / "room.txt").read_text().strip()
+    except OSError:
+        ROOM = ""
 LIMIT = int(os.environ.get("LIMIT") or "10")
 API = "https://discord.com/api/v10"
 
