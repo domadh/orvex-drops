@@ -114,12 +114,17 @@ def send_divider():
 
 
 def main():
+    import traceback
     note("token length " + str(len(TOKEN)) + " room " + ROOM + " images " + str(len(IMG)))
     if not IMG:
         note("no images found in repo"); sys.exit(0)
     done = 0
     for path in IMG[:LIMIT]:
-        msg = send_picture(path)
+        try:
+            msg = send_picture(path)
+        except Exception:
+            note("EXC " + traceback.format_exc().replace("\n", " | ")[:600])
+            continue
         if not msg:
             continue
         add_button(msg)
