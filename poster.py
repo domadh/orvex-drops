@@ -36,7 +36,7 @@ DOWNLOAD = "\u062a\u062d\u0645\u064a\u0644"  # تحميل
 SUMMARY = os.environ.get("GITHUB_STEP_SUMMARY")
 
 
-def note(line):
+def note(line, *args, **kwargs):
     print(line, flush=True)
     if SUMMARY:
         try:
