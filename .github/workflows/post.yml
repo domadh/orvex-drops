@@ -1,10 +1,15 @@
 name: post
 on:
+  push:
+    branches: [main]
+    paths:
+      - room.txt
   workflow_dispatch:
     inputs:
       room:
         description: channel id
-        required: true
+        required: false
+        default: ""
       limit:
         description: how many images
         required: false
