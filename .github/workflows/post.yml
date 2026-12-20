@@ -1,0 +1,25 @@
+name: post
+on:
+  workflow_dispatch:
+    inputs:
+      room:
+        description: channel id
+        required: true
+      limit:
+        description: how many images
+        required: false
+        default: "10"
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests pillow
+      - run: python poster.py
+        env:
+          DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
+          ROOM: ${{ inputs.room }}
+          LIMIT: ${{ inputs.limit }}
