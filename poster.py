@@ -19,7 +19,7 @@ LIMIT = int(os.environ.get("LIMIT") or "10")
 API = "https://discord.com/api/v10"
 
 if not TOKEN or not ROOM:
-    sys.exit("DISCORD_TOKEN and ROOM are required")
+    note("missing token or room"); sys.exit(0)
 
 HEAD = {"Authorization": "Bot " + TOKEN}
 ROOT = Path(__file__).parent
@@ -28,6 +28,18 @@ DIVIDER = ROOT / "divider.png"
 
 DOWNLOAD = "\u062a\u062d\u0645\u064a\u0644"  # تحميل
 
+SUMMARY = os.environ.get("GITHUB_STEP_SUMMARY")
+
+
+def note(line):
+    print(line, flush=True)
+    if SUMMARY:
+        try:
+            with open(SUMMARY, "a", encoding="utf-8") as fh:
+                fh.write(str(line) + "\n")
+        except OSError:
+            pass
+
 
 def wait_ok(r, what):
     if r.status_code in (200, 201):
@@ -35,7 +47,7 @@ def wait_ok(r, what):
     if r.status_code == 429:
         time.sleep(float(r.json().get("retry_after", 2)))
         return wait_ok(r.request, what) if False else None
-    print(f"{what} failed {r.status_code}: {r.text[:300]}", flush=True)
+    note(f"{what} failed {r.status_code}: {r.text[:300]}", flush=True)
     return None
 
 
@@ -53,7 +65,7 @@ def send_picture(path: Path):
         time.sleep(float(r.json().get("retry_after", 2)))
         return send_picture(path)
     if r.status_code not in (200, 201):
-        print(f"send {path.name} failed {r.status_code}: {r.text[:300]}", flush=True)
+        note(f"send {path.name} failed {r.status_code}: {r.text[:300]}", flush=True)
         return None
     return r.json()
 
@@ -80,7 +92,7 @@ def add_button(msg):
         timeout=30,
     )
     if r.status_code not in (200, 201):
-        print(f"button on {msg['id']} failed {r.status_code}: {r.text[:200]}", flush=True)
+        note(f"button on {msg['id']} failed {r.status_code}: {r.text[:200]}", flush=True)
 
 
 def send_divider():
@@ -97,8 +109,9 @@ def send_divider():
 
 
 def main():
+    note("token length " + str(len(TOKEN)) + " room " + ROOM + " images " + str(len(IMG)))
     if not IMG:
-        sys.exit("no images in images/")
+        note("no images found in repo"); sys.exit(0)
     done = 0
     for path in IMG[:LIMIT]:
         msg = send_picture(path)
@@ -107,9 +120,9 @@ def main():
         add_button(msg)
         send_divider()
         done += 1
-        print(f"posted {path.name} -> {msg['id']}", flush=True)
+        note(f"posted {path.name} -> {msg['id']}", flush=True)
         time.sleep(1.2)
-    print(f"done {done} of {min(LIMIT, len(IMG))}", flush=True)
+    note(f"done {done} of {min(LIMIT, len(IMG))}", flush=True)
 
 
 if __name__ == "__main__":
