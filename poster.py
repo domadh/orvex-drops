@@ -115,6 +115,11 @@ def send_divider():
 
 def main():
     import traceback
+    try:
+        me = requests.get(f"{API}/users/@me", headers=HEAD, timeout=30)
+        note("bot " + str(me.status_code) + " " + me.text[:200])
+    except Exception:
+        note("bot check failed")
     note("token length " + str(len(TOKEN)) + " room " + ROOM + " images " + str(len(IMG)))
     if not IMG:
         note("no images found in repo"); sys.exit(0)
